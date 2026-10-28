@@ -2,7 +2,7 @@
 
 ## Project idea
 
-A personal expense tracker. The user records what they spent money on and how much. The same idea is rebuilt in five milestones during the semester. It starts as a simple console app and ends as a web API backed by a database.
+A personal expense tracker. The user records what they spent money on and how much. The same idea is rebuilt in five milestones during the semester. It starts as a simple console app and ends as a web API backed by a database. This is topic 5 (Expense Tracker) from the teacher's list of project topics.
 
 ## Milestones
 
@@ -10,9 +10,11 @@ A personal expense tracker. The user records what they spent money on and how mu
 |---|---|
 | 01 - Basic Console | Done |
 | 02 - OOP | Done |
-| 03 - Layered Console | Not started |
+| 03 - Layered Console | Done |
 | 04 - Database | Not started |
 | 05 - Web API | Not started |
+
+All milestones are separate projects in one solution. Each one runs on its own and does not use code from the others.
 
 ## Milestone 01 - Basic Console
 
@@ -89,3 +91,49 @@ The menu code, the saving code and the business rules all sit in one `Program.cs
 3. Press F5.
 
 The data file `expenses.json` is created in the `bin` folder of the project.
+
+## Milestone 03 - Layered Multi-user Console Application
+
+### What it demonstrates
+
+- Four layers, each in its own folder:
+  - `Domain`: the `User` and `Expense` classes. They only describe data.
+  - `Infrastructure`: `UserRepository` and `ExpenseRepository`. They are the only classes that read and write files.
+  - `Application`: `AuthService`, `ExpenseService` and `PasswordHasher`. They contain the rules.
+  - `Presentation`: `ConsoleApp`. It is the only class that prints to the console and reads input.
+- Rule: each layer talks only to the layer below it. The menus never touch a repository, and the services never print anything.
+- Users: register, login, logout, and a `CurrentUser` that remembers who is logged in
+- Password security: passwords are never saved. Each user gets a random salt, and only a hash (PBKDF2 with SHA-256) and the salt are stored.
+- Validation rules in the services: username at least 3 characters, password at least 6 characters, username must be unique
+- Owner-specific data: every `Expense` has an `OwnerId`. A user can only list, find and delete their own expenses.
+- Ownership check on delete: deleting another user's expense gives the same error as deleting an expense that does not exist, so the app does not reveal that it exists.
+- Dependency injection by hand: each class receives the helpers it needs in its constructor, and `Program.cs` builds everything from the bottom layer up.
+
+### What changed from Milestone 02
+
+- One `Program.cs` was split into four layers.
+- A `User` class was added, and `Expense` gained an `OwnerId`.
+- Menu code, rules and file code are now in separate classes.
+- Two JSON files are used: `users.json` and `expenses.json`.
+- The app starts with a Register / Login menu and shows the expense menu only after login.
+
+### Backend concepts added
+
+Layered architecture, separation of concerns, repository pattern, service layer, dependency injection through constructors, password hashing and salting, authentication, ownership-based authorization, and the `private` / `readonly` keywords.
+
+### Database concepts added
+
+None yet. Data is still saved in JSON files. `OwnerId` is the same idea as a foreign key, and it prepares the link between users and expenses for Milestone 04.
+
+### Known limitation
+
+JSON files are not a real database. They are rewritten completely after every change, they cannot be queried, and the app cannot enforce relationships between the data. Milestone 04 replaces the Infrastructure layer with a relational database. The other layers should not need to change.
+
+### How to run
+
+1. Open `Milestone01_BasicConsole.slnx` in Visual Studio.
+2. In Solution Explorer, right-click `Milestone03_LayeredConsole` and choose Set as Startup Project.
+3. Press F5.
+4. Register a user, log in, and use the expense menu.
+
+The data files `users.json` and `expenses.json` are created in the `bin` folder of the project.
