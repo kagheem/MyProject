@@ -17,7 +17,7 @@ class Program
 
         bool running = true;
 
-        while (running)
+        while (running) 
         {
             ShowMenu();
 

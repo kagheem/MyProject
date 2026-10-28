@@ -27,7 +27,7 @@ public class Expense
         Amount = amount;
         Date = date;
     }
-
+    
     public override string ToString()
     {
         return $"#{Id} {Date:yyyy-MM-dd} {Description} - {Amount}";
