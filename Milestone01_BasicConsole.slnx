@@ -3,4 +3,5 @@
   <Project Path="Milestone02_OOP/Milestone02_OOP.csproj" Id="08b1d6bc-48b3-4628-9cbf-dd4be4bf4ed0" />
   <Project Path="Milestone03_LayeredConsole/Milestone03_LayeredConsole.csproj" Id="1094bc07-b017-4225-8aa5-b1992226426d" />
   <Project Path="Milestone04_Database/Milestone04_Database.csproj" Id="455ff834-a93c-41f6-b975-84c7b8f27257" />
+  <Project Path="Milestone05_WebAPI/Milestone05_WebAPI.csproj" Id="20f3b010-b98d-42d5-9b06-e3adcb2450dd" />
 </Solution>
