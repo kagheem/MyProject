@@ -11,7 +11,7 @@ A personal expense tracker. The user records what they spent money on and how mu
 | 01 - Basic Console | Done |
 | 02 - OOP | Done |
 | 03 - Layered Console | Done |
-| 04 - Database | Not started |
+| 04 - Database | Done |
 | 05 - Web API | Not started |
 
 All milestones are separate projects in one solution. Each one runs on its own and does not use code from the others.
@@ -127,7 +127,7 @@ None yet. Data is still saved in JSON files. `OwnerId` is the same idea as a for
 
 ### Known limitation
 
-JSON files are not a real database. They are rewritten completely after every change, they cannot be queried, and the app cannot enforce relationships between the data. Milestone 04 replaces the Infrastructure layer with a relational database. The other layers should not need to change.
+JSON files are not a real database. They are rewritten completely after every change, they cannot be queried, and the app cannot enforce relationships between the data. Milestone 04 replaces the Infrastructure layer with a relational database.
 
 ### How to run
 
@@ -137,3 +137,81 @@ JSON files are not a real database. They are rewritten completely after every ch
 4. Register a user, log in, and use the expense menu.
 
 The data files `users.json` and `expenses.json` are created in the `bin` folder of the project.
+
+## Milestone 04 - Database Application
+
+### What it demonstrates
+
+- A relational database: SQL Server (LocalDB), database name `ExpenseTrackerDb`
+- Two tables that match the project domain:
+  - `Users`: `Id` (primary key), `Username` (unique), `PasswordHash`, `PasswordSalt`
+  - `Expenses`: `Id` (primary key), `OwnerId` (foreign key to `Users.Id`), `Description`, `Amount`, `Date`
+- A one-to-many relationship: one user has many expenses. The database enforces it, so an expense cannot point to a user that does not exist. If a user is deleted, their expenses are deleted with them (cascade).
+- Entity Framework Core for persistence. `AppDbContext` describes the tables, the keys and the relationship in C#.
+- One EF Core migration, `InitialCreate`, which creates the tables from the code. The migration files are in the `Migrations` folder.
+- A unique index on `Username`, so the database itself refuses duplicate usernames in addition to the check in `AuthService`.
+- Money stored with two decimal places (`decimal(18,2)`).
+- Basic SQL queries related to the application (see below).
+
+### What changed from Milestone 03
+
+- The two JSON files were replaced by two database tables.
+- Only the `Infrastructure` layer changed: `UserRepository` and `ExpenseRepository` now use `AppDbContext` instead of reading and writing files, and `AppDbContext` was added. `Program.cs` creates the context and hands it to the repositories.
+- The `Application` and `Presentation` layers, and the `User` and `Expense` classes, were not changed. This shows what the layers are for: only the storage code had to change.
+- Ids are now created by the database (identity columns) instead of by the app.
+- The repositories keep the same method names as before, so the services did not need any edits.
+
+### Backend concepts added
+
+Entity Framework Core, `DbContext` and `DbSet`, LINQ queries that EF Core turns into SQL, migrations, and a connection string.
+
+### Database concepts added
+
+Tables, rows and columns, primary keys, foreign keys, a one-to-many relationship, a unique index, identity columns, cascade delete, and SQL queries with JOIN, WHERE and GROUP BY.
+
+### SQL queries related to the application
+
+All expenses with the name of the user who owns them (JOIN):
+
+```sql
+SELECT u.Username, e.Description, e.Amount, e.Date
+FROM Expenses e
+JOIN Users u ON e.OwnerId = u.Id
+ORDER BY e.Date;
+```
+
+Number of expenses and total spent per user (GROUP BY with aggregation):
+
+```sql
+SELECT u.Username, COUNT(*) AS ExpenseCount, SUM(e.Amount) AS TotalSpent
+FROM Users u
+JOIN Expenses e ON e.OwnerId = u.Id
+GROUP BY u.Username;
+```
+
+One user's expenses above a given amount (filtering). This is the same question that `GetByOwner` asks, and EF Core generates a similar `WHERE OwnerId = ...` query:
+
+```sql
+SELECT * FROM Expenses
+WHERE OwnerId = 1 AND Amount > 100;
+```
+
+### Known limitation
+
+The app is still a console application. Only one person can use it at a time, on one computer. Milestone 05 puts a Web API in front of the same data so other programs can use it.
+
+### How to run
+
+1. Open `Milestone01_BasicConsole.slnx` in Visual Studio. SQL Server LocalDB must be installed. It comes with the Visual Studio data workload.
+2. Right-click `Milestone04_Database` and choose Set as Startup Project.
+3. Open Tools, NuGet Package Manager, Package Manager Console. Set Default project to `Milestone04_Database`.
+4. Run `Update-Database`. This applies the migration and creates the database `ExpenseTrackerDb` with its two tables.
+5. Press F5. Register a user, log in, and use the expense menu.
+
+The database is not part of the repository, only the migration is. Running `Update-Database` creates it on any computer.
+
+### Packages
+
+- `Microsoft.EntityFrameworkCore.SqlServer`
+- `Microsoft.EntityFrameworkCore.Tools`
+- `System.Security.Cryptography.Pkcs`, installed at a newer version because the version that came with the SQL Server package had known security vulnerabilities
