@@ -12,7 +12,7 @@ A personal expense tracker. The user records what they spent money on and how mu
 | 02 - OOP | Done |
 | 03 - Layered Console | Done |
 | 04 - Database | Done |
-| 05 - Web API | Not started |
+| 05 - Web API | Done |
 
 All milestones are separate projects in one solution. Each one runs on its own and does not use code from the others.
 
@@ -215,3 +215,16 @@ The database is not part of the repository, only the migration is. Running `Upda
 - `Microsoft.EntityFrameworkCore.SqlServer`
 - `Microsoft.EntityFrameworkCore.Tools`
 - `System.Security.Cryptography.Pkcs`, installed at a newer version because the version that came with the SQL Server package had known security vulnerabilities
+
+## Milestone 05 - Basic Web API
+
+### What it demonstrates
+
+- An ASP.NET Core Web API with controllers (.NET 10)
+- Endpoints for the main entity, `Expense`, under `api/users/{userId}/expenses`:
+
+| Method | Address | What it does | Success code |
+|---|---|---|---|
+| GET | `/api/users/{userId}/expenses` | List all expenses of one user | 200 OK |
+| GET | `/api/users/{userId}/expenses/{id}` | Get one expense | 200 OK |
+| POST |
