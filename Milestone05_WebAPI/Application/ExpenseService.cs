@@ -41,6 +41,22 @@ public class ExpenseService
         return expense;
     }
 
+    // Changes the description and the amount of one of the user's own expenses.
+    // Returns null when it does not exist OR belongs to someone else.
+    public Expense? UpdateExpense(int userId, int id, string description, decimal amount)
+    {
+        Expense? expense = GetExpense(userId, id);
+
+        if (expense == null)
+        {
+            return null;
+        }
+
+        expense.Update(description, amount);
+        _expenses.Update(expense);
+        return expense;
+    }
+
     // Returns false when there is nothing to delete.
     public bool DeleteExpense(int userId, int id)
     {

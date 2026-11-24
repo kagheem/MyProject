@@ -1,3 +1,4 @@
+using Microsoft.OpenApi;
 using Milestone05_WebAPI.Application;
 using Milestone05_WebAPI.Infrastructure;
 
@@ -10,7 +11,12 @@ public class Program
         var builder = WebApplication.CreateBuilder(args);
 
         builder.Services.AddControllers();
-        builder.Services.AddOpenApi();
+
+        // Describe the API in OpenAPI 3.0, which the Swagger page handles correctly.
+        builder.Services.AddOpenApi(options =>
+        {
+            options.OpenApiVersion = OpenApiSpecVersion.OpenApi3_0;
+        });
 
         // Dependency injection: ASP.NET creates these for us
         // and hands each class the helpers its constructor asks for.

@@ -54,6 +54,20 @@ public class ExpensesController : ControllerBase
             ExpenseDto.FromExpense(expense)); // 201
     }
 
+    // PUT api/users/1/expenses/5
+    [HttpPut("{id}")]
+    public ActionResult<ExpenseDto> Update(int userId, int id, UpdateExpenseDto dto)
+    {
+        Expense? expense = _service.UpdateExpense(userId, id, dto.Description, dto.Amount);
+
+        if (expense == null)
+        {
+            return NotFound(); // 404
+        }
+
+        return Ok(ExpenseDto.FromExpense(expense)); // 200
+    }
+
     // DELETE api/users/1/expenses/5
     [HttpDelete("{id}")]
     public IActionResult Delete(int userId, int id)

@@ -34,6 +34,13 @@ public class ExpenseRepository
         _db.SaveChanges();
     }
 
+    // Saves the changes made to an expense that was loaded from the database.
+    public void Update(Expense expense)
+    {
+        _db.Expenses.Update(expense);
+        _db.SaveChanges();
+    }
+
     public void Remove(Expense expense)
     {
         _db.Expenses.Remove(expense);
