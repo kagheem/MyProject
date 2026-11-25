@@ -1,4 +1,5 @@
 <Solution>
+  <Project Path="FinalProject_ExpenseTracker/FinalProject_ExpenseTracker.csproj" Id="abb4a1dc-12de-41a6-931a-7b0a45f83fcb" />
   <Project Path="Milestone01_BasicConsole/Milestone01_BasicConsole.csproj" />
   <Project Path="Milestone02_OOP/Milestone02_OOP.csproj" Id="08b1d6bc-48b3-4628-9cbf-dd4be4bf4ed0" />
   <Project Path="Milestone03_LayeredConsole/Milestone03_LayeredConsole.csproj" Id="1094bc07-b017-4225-8aa5-b1992226426d" />
