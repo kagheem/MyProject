@@ -227,4 +227,54 @@ The database is not part of the repository, only the migration is. Running `Upda
 |---|---|---|---|
 | GET | `/api/users/{userId}/expenses` | List all expenses of one user | 200 OK |
 | GET | `/api/users/{userId}/expenses/{id}` | Get one expense | 200 OK |
-| POST |
+| POST | `/api/users/{userId}/expenses` | Create an expense | 201 Created |
+| PUT | `/api/users/{userId}/expenses/{id}` | Change the description and amount | 200 OK |
+| DELETE | `/api/users/{userId}/expenses/{id}` | Delete an expense | 204 No Content |
+
+- DTOs (Data Transfer Objects), which describe what goes into and out of the API:
+  - `CreateExpenseDto` and `UpdateExpenseDto`: only `Description` and `Amount`. The client can never send an `Id`, an `OwnerId` or a `Date`.
+  - `ExpenseDto`: what the API returns. It does not contain `OwnerId`.
+- Validation in two places: data annotations on the DTOs (`[Required]`, `[StringLength]`, `[Range]`) reject bad input with 400 before any of my code runs, and the `Expense` class checks the same rules as a second safety net.
+- Correct HTTP status codes: 200, 201, 204, 400 (invalid input, or a non-numeric id) and 404 (no such expense).
+- Ownership: an expense that exists but belongs to another user also returns 404, so the API does not reveal that it exists.
+- Swagger / OpenAPI: the built-in OpenAPI document (version 3.0) with the Swagger UI page at `/swagger`, where every endpoint can be tried.
+- Dependency injection with ASP.NET: `AddDbContext`, `AddScoped<ExpenseRepository>` and `AddScoped<ExpenseService>` in `Program.cs`. The framework builds each object and gives it the helpers its constructor asks for.
+- Controllers contain no SQL and no business rules. They receive the request, call the service, and turn the result into a status code.
+
+### What changed from Milestone 04
+
+- The console menus (`Presentation`) were replaced by a controller. A controller is the new front of the application.
+- The `Domain`, `Application` and `Infrastructure` folders were copied from Milestone 04. The database is the same `ExpenseTrackerDb`, so no new migration was needed.
+- `ExpenseService` no longer depends on `AuthService`. A web API has no login screen to remember who is using it, so every method now receives the user Id as a parameter.
+- `Expense` gained an `Update` method so an expense can be edited. Only `Description` and `Amount` can change. `Id`, `OwnerId` and `Date` stay fixed, so an expense can never be moved to another user.
+- `ExpenseRepository` gained an `Update` method.
+- `Program.cs` now configures the web application, dependency injection and Swagger instead of building the console app.
+
+### Backend concepts added
+
+ASP.NET Core Web API, controllers and routing, HTTP methods and status codes, DTOs, validation with data annotations, dependency injection with the built-in container, and OpenAPI and Swagger.
+
+### Database concepts added
+
+None new. The same two tables and the same relationship are used. EF Core writes only the columns that changed when an expense is updated.
+
+### Known limitation (temporary)
+
+The user Id is part of the address, for example `/api/users/1/expenses`. This is a temporary shortcut and it is not secure: anyone could type another number and read or change another user's expenses. The API does not check who is calling. The `User` class and `AuthService` from Milestone 03 are not used by the API yet. Authentication with login and tokens, authorization (401 and 403), and a third entity are planned for the final version of the project.
+
+### How to run
+
+1. Open `Milestone01_BasicConsole.slnx` in Visual Studio. SQL Server LocalDB must be installed.
+2. Make sure the database exists. If it does not, set `Milestone04_Database` as the startup project, open the Package Manager Console with Default project set to `Milestone04_Database`, and run `Update-Database`.
+3. Right-click `Milestone05_WebAPI` and choose Set as Startup Project.
+4. Press F5.
+5. Open `https://localhost:7172/swagger` in the browser. If the browser warns about the certificate, accept it. It is the local development certificate.
+6. In Swagger, open an endpoint, click Try it out, fill in the values and click Execute.
+
+The port numbers are printed in the console window when the API starts.
+
+### Packages
+
+- `Microsoft.EntityFrameworkCore.SqlServer`, version 10.0.14. The newest version targets .NET 11 and is not compatible with .NET 10, so the version was set by hand.
+- `Swashbuckle.AspNetCore.SwaggerUI`, for the Swagger page.
+- `System.Security.Cryptography.Pkcs`, installed at a newer version for the same security reason as in Milestone 04.
