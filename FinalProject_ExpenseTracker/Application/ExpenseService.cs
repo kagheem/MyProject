@@ -6,21 +6,20 @@ namespace FinalProject_ExpenseTracker.Application;
 public class ExpenseService
 {
     private readonly ExpenseRepository _expenses;
+    private readonly CategoryService _categories;
 
-    public ExpenseService(ExpenseRepository expenses)
+    public ExpenseService(ExpenseRepository expenses, CategoryService categories)
     {
         _expenses = expenses;
+        _categories = categories;
     }
 
-    // All expenses of one user.
-    public List<Expense> GetExpenses(int userId)
+    public List<Expense> GetExpenses(int userId, int? categoryId = null, DateTime? from = null, DateTime? to = null)
     {
-        return _expenses.GetByOwner(userId);
+        CheckDateRange(from, to);
+        return _expenses.GetByOwner(userId, categoryId, from, to);
     }
 
-    // One expense, but only if it belongs to this user.
-    // Returns null when it does not exist OR belongs to someone else,
-    // so the API answers 404 in both cases and reveals nothing.
     public Expense? GetExpense(int userId, int id)
     {
         Expense? expense = _expenses.GetById(id);
@@ -33,17 +32,23 @@ public class ExpenseService
         return expense;
     }
 
-    // The Expense constructor checks the description and the amount.
-    public Expense AddExpense(int userId, string description, decimal amount)
+    public Expense AddExpense(int userId, string description, decimal amount, DateTime? date = null, int? categoryId = null)
     {
-        Expense expense = new Expense(_expenses.GetNextId(), userId, description, amount, DateTime.Today);
+        DateTime expenseDate = (date ?? DateTime.Today).Date;
+
+        if (expenseDate > DateTime.Today)
+        {
+            throw new ArgumentException("The date cannot be in the future.");
+        }
+
+        CheckCategoryBelongsToUser(userId, categoryId);
+
+        Expense expense = new Expense(_expenses.GetNextId(), userId, description, amount, expenseDate, categoryId);
         _expenses.Add(expense);
         return expense;
     }
 
-    // Changes the description and the amount of one of the user's own expenses.
-    // Returns null when it does not exist OR belongs to someone else.
-    public Expense? UpdateExpense(int userId, int id, string description, decimal amount)
+    public Expense? UpdateExpense(int userId, int id, string description, decimal amount, int? categoryId)
     {
         Expense? expense = GetExpense(userId, id);
 
@@ -52,14 +57,13 @@ public class ExpenseService
             return null;
         }
 
-        // Pass the current category back in, so changing the text or amount
-        // does not accidentally remove the expense's category.
-        expense.Update(description, amount, expense.CategoryId);
+        CheckCategoryBelongsToUser(userId, categoryId);
+
+        expense.Update(description, amount, categoryId);
         _expenses.Update(expense);
         return expense;
     }
 
-    // Returns false when there is nothing to delete.
     public bool DeleteExpense(int userId, int id)
     {
         Expense? expense = GetExpense(userId, id);
@@ -71,5 +75,27 @@ public class ExpenseService
 
         _expenses.Remove(expense);
         return true;
+    }
+
+    public List<CategoryTotal> GetCategoryReport(int userId, DateTime? from = null, DateTime? to = null)
+    {
+        CheckDateRange(from, to);
+        return _expenses.GetTotalsByCategory(userId, from, to);
+    }
+
+    private void CheckCategoryBelongsToUser(int userId, int? categoryId)
+    {
+        if (categoryId != null && _categories.GetCategory(userId, categoryId.Value) == null)
+        {
+            throw new ArgumentException("Category not found.");
+        }
+    }
+
+    private static void CheckDateRange(DateTime? from, DateTime? to)
+    {
+        if (from != null && to != null && from > to)
+        {
+            throw new ArgumentException("'from' must be before 'to'.");
+        }
     }
 }

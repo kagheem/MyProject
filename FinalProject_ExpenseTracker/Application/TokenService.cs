@@ -15,10 +15,8 @@ public class TokenService
         _config = config;
     }
 
-    // Makes the wristband for one user after a successful login.
     public string CreateToken(User user)
     {
-        // The facts printed on the wristband.
         var claims = new List<Claim>
         {
             new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
@@ -26,7 +24,6 @@ public class TokenService
             new Claim(ClaimTypes.Role, user.Role)
         };
 
-        // The secret stamp. Only the server knows the key.
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config["Jwt:Key"]!));
         var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 

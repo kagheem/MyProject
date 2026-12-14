@@ -7,8 +7,6 @@ using FinalProject_ExpenseTracker.Dtos;
 
 namespace FinalProject_ExpenseTracker.Controllers;
 
-// [Authorize] protects every endpoint in this controller:
-// a request without a valid token gets 401 before any of this code runs.
 [ApiController]
 [Route("api/expenses")]
 [Authorize]
@@ -21,26 +19,31 @@ public class ExpensesController : ControllerBase
         _service = service;
     }
 
-    // The current user's Id, read from the token (the wristband).
-    // It is never taken from the URL, so nobody can ask for someone else's data
-    // just by changing a number.
     private int CurrentUserId()
     {
         return int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
     }
 
-    // GET api/expenses
     [HttpGet]
-    public ActionResult<List<ExpenseDto>> GetAll()
+    public ActionResult<List<ExpenseDto>> GetAll(
+        [FromQuery] int? categoryId,
+        [FromQuery] DateTime? from,
+        [FromQuery] DateTime? to)
     {
-        List<ExpenseDto> result = _service.GetExpenses(CurrentUserId())
-            .Select(ExpenseDto.FromExpense)
-            .ToList();
+        try
+        {
+            List<ExpenseDto> result = _service.GetExpenses(CurrentUserId(), categoryId, from, to)
+                .Select(ExpenseDto.FromExpense)
+                .ToList();
 
-        return Ok(result); // 200
+            return Ok(result);
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
     }
 
-    // GET api/expenses/5
     [HttpGet("{id}")]
     public ActionResult<ExpenseDto> GetOne(int id)
     {
@@ -48,55 +51,50 @@ public class ExpensesController : ControllerBase
 
         if (expense == null)
         {
-            return NotFound(); // 404: missing, or it belongs to someone else
+            return NotFound();
         }
 
-        return Ok(ExpenseDto.FromExpense(expense)); // 200
+        return Ok(ExpenseDto.FromExpense(expense));
     }
 
-    // POST api/expenses
     [HttpPost]
     public ActionResult<ExpenseDto> Create(CreateExpenseDto dto)
     {
-        // A broken DTO rule has already produced 400 before we get here.
         try
         {
-            Expense expense = _service.AddExpense(CurrentUserId(), dto.Description, dto.Amount);
+            Expense expense = _service.AddExpense(CurrentUserId(), dto.Description, dto.Amount, dto.Date, dto.CategoryId);
 
             return CreatedAtAction(
                 nameof(GetOne),
                 new { id = expense.Id },
-                ExpenseDto.FromExpense(expense)); // 201
+                ExpenseDto.FromExpense(expense));
         }
         catch (ArgumentException ex)
         {
-            // The domain rules (for example a description of only spaces).
-            return BadRequest(new { message = ex.Message }); // 400
+            return BadRequest(new { message = ex.Message });
         }
     }
 
-    // PUT api/expenses/5
     [HttpPut("{id}")]
     public ActionResult<ExpenseDto> Update(int id, UpdateExpenseDto dto)
     {
         try
         {
-            Expense? expense = _service.UpdateExpense(CurrentUserId(), id, dto.Description, dto.Amount);
+            Expense? expense = _service.UpdateExpense(CurrentUserId(), id, dto.Description, dto.Amount, dto.CategoryId);
 
             if (expense == null)
             {
-                return NotFound(); // 404
+                return NotFound();
             }
 
-            return Ok(ExpenseDto.FromExpense(expense)); // 200
+            return Ok(ExpenseDto.FromExpense(expense));
         }
         catch (ArgumentException ex)
         {
-            return BadRequest(new { message = ex.Message }); // 400
+            return BadRequest(new { message = ex.Message });
         }
     }
 
-    // DELETE api/expenses/5
     [HttpDelete("{id}")]
     public IActionResult Delete(int id)
     {
@@ -104,9 +102,9 @@ public class ExpensesController : ControllerBase
 
         if (!deleted)
         {
-            return NotFound(); // 404
+            return NotFound();
         }
 
-        return NoContent(); // 204
+        return NoContent();
     }
 }

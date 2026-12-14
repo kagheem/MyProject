@@ -11,10 +11,29 @@ public class ExpenseRepository
         _db = db;
     }
 
-    // Only the expenses that belong to one user.
-    public List<Expense> GetByOwner(int ownerId)
+    public List<Expense> GetByOwner(int ownerId, int? categoryId = null, DateTime? from = null, DateTime? to = null)
     {
-        return _db.Expenses.Where(e => e.OwnerId == ownerId).ToList();
+        IQueryable<Expense> query = _db.Expenses.Where(e => e.OwnerId == ownerId);
+
+        if (categoryId != null)
+        {
+            query = query.Where(e => e.CategoryId == categoryId);
+        }
+
+        if (from != null)
+        {
+            query = query.Where(e => e.Date >= from.Value.Date);
+        }
+
+        if (to != null)
+        {
+            query = query.Where(e => e.Date <= to.Value.Date);
+        }
+
+        return query
+            .OrderByDescending(e => e.Date)
+            .ThenByDescending(e => e.Id)
+            .ToList();
     }
 
     public Expense? GetById(int id)
@@ -22,7 +41,37 @@ public class ExpenseRepository
         return _db.Expenses.FirstOrDefault(e => e.Id == id);
     }
 
-    // The database chooses the Id itself, so we return 0.
+    public List<CategoryTotal> GetTotalsByCategory(int ownerId, DateTime? from = null, DateTime? to = null)
+    {
+        IQueryable<Expense> expenses = _db.Expenses.Where(e => e.OwnerId == ownerId);
+
+        if (from != null)
+        {
+            expenses = expenses.Where(e => e.Date >= from.Value.Date);
+        }
+
+        if (to != null)
+        {
+            expenses = expenses.Where(e => e.Date <= to.Value.Date);
+        }
+
+        var rows =
+            from e in expenses
+            join c in _db.Categories on e.CategoryId equals c.Id into matches
+            from c in matches.DefaultIfEmpty()
+            group e by c.Name into g
+            select new CategoryTotal
+            {
+                Category = g.Key ?? "No category",
+                Count = g.Count(),
+                Total = g.Sum(e => e.Amount)
+            };
+
+        return rows
+            .OrderByDescending(r => r.Total)
+            .ToList();
+    }
+
     public int GetNextId()
     {
         return 0;
@@ -34,7 +83,6 @@ public class ExpenseRepository
         _db.SaveChanges();
     }
 
-    // Saves the changes made to an expense that was loaded from the database.
     public void Update(Expense expense)
     {
         _db.Expenses.Update(expense);

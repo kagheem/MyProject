@@ -21,8 +21,6 @@ public class UserRepository
         return _db.Users.FirstOrDefault(u => u.Username == username);
     }
 
-    // The database now chooses the Id itself (an identity column),
-    // so we return 0 and SQL Server replaces it with the real number.
     public int GetNextId()
     {
         return 0;

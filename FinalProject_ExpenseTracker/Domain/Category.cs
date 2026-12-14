@@ -4,7 +4,6 @@ public class Category
 {
     public int Id { get; }
 
-    // The user who owns this category. Same idea as OwnerId on Expense.
     public int OwnerId { get; }
 
     public string Name { get; }

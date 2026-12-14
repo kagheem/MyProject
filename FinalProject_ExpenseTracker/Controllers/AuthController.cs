@@ -15,22 +15,20 @@ public class AuthController : ControllerBase
         _auth = auth;
     }
 
-    // POST api/auth/register
     [HttpPost("register")]
     public IActionResult Register(RegisterDto dto)
     {
         try
         {
             _auth.Register(dto.Username, dto.Password);
-            return StatusCode(StatusCodes.Status201Created, new { message = "Registered. You can now log in." }); // 201
+            return StatusCode(StatusCodes.Status201Created, new { message = "Registered. You can now log in." });
         }
         catch (ArgumentException ex)
         {
-            return BadRequest(new { message = ex.Message }); // 400
+            return BadRequest(new { message = ex.Message });
         }
     }
 
-    // POST api/auth/login
     [HttpPost("login")]
     public ActionResult<AuthResponseDto> Login(LoginDto dto)
     {
@@ -38,9 +36,9 @@ public class AuthController : ControllerBase
 
         if (token == null)
         {
-            return Unauthorized(new { message = "Wrong username or password." }); // 401
+            return Unauthorized(new { message = "Wrong username or password." });
         }
 
-        return Ok(new AuthResponseDto { Token = token }); // 200
+        return Ok(new AuthResponseDto { Token = token });
     }
 }

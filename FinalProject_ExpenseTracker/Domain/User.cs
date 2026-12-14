@@ -5,12 +5,9 @@ public class User
     public int Id { get; }
     public string Username { get; }
 
-    // We never store the real password. We store a scrambled version (a hash)
-    // and the random salt that was used to scramble it.
     public string PasswordHash { get; }
     public string PasswordSalt { get; }
 
-    // Either "User" or "Admin".
     public string Role { get; }
 
     public User(int id, string username, string passwordHash, string passwordSalt, string role = "User")

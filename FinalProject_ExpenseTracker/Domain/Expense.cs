@@ -6,10 +6,8 @@ public class Expense
     public int OwnerId { get; }
     public DateTime Date { get; }
 
-    // The category is optional, so an expense can exist without one.
     public int? CategoryId { get; private set; }
 
-    // These can be changed, but only through the Update method below.
     public string Description { get; private set; }
     public decimal Amount { get; private set; }
 
@@ -31,8 +29,6 @@ public class Expense
         CategoryId = categoryId;
     }
 
-    // The only way to change an existing expense.
-    // It uses the same rules as the constructor.
     public void Update(string description, decimal amount, int? categoryId = null)
     {
         CheckDescription(description);

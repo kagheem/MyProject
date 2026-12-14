@@ -16,13 +16,10 @@ public class Program
 
         builder.Services.AddControllers();
 
-        // Describe the API in OpenAPI 3.0, which the Swagger page handles correctly.
         builder.Services.AddOpenApi(options =>
         {
             options.OpenApiVersion = OpenApiSpecVersion.OpenApi3_0;
 
-            // Tell Swagger that this API uses bearer tokens.
-            // This adds the "Authorize" button where you paste the token once.
             options.AddDocumentTransformer((document, context, cancellationToken) =>
             {
                 document.Components ??= new OpenApiComponents();
@@ -37,8 +34,6 @@ public class Program
                 return Task.CompletedTask;
             });
 
-            // Put a lock icon only on endpoints that need a token ([Authorize]),
-            // so Swagger sends the token with those requests.
             options.AddOperationTransformer((operation, context, cancellationToken) =>
             {
                 var metadata = context.Description.ActionDescriptor.EndpointMetadata;
@@ -58,16 +53,16 @@ public class Program
             });
         });
 
-        // Dependency injection: ASP.NET creates these objects for us
-        // and hands each class the helpers its constructor asks for.
         builder.Services.AddDbContext<AppDbContext>();
         builder.Services.AddScoped<UserRepository>();
         builder.Services.AddScoped<ExpenseRepository>();
+        builder.Services.AddScoped<CategoryRepository>();
+        builder.Services.AddScoped<CategoryService>();
+        builder.Services.AddScoped<AdminService>();
         builder.Services.AddScoped<TokenService>();
         builder.Services.AddScoped<AuthService>();
         builder.Services.AddScoped<ExpenseService>();
 
-        // Authentication: how the API checks the wristband (the token).
         builder.Services
             .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             .AddJwtBearer(options =>
@@ -87,7 +82,6 @@ public class Program
                 };
             });
 
-        // Authorization: what a person with a valid wristband is allowed to do.
         builder.Services.AddAuthorization();
 
         var app = builder.Build();
@@ -101,7 +95,6 @@ public class Program
 
         app.UseHttpsRedirection();
 
-        // The order matters: first find out who the caller is, then decide what they may do.
         app.UseAuthentication();
         app.UseAuthorization();
 

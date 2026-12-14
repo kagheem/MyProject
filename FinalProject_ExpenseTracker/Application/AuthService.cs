@@ -14,7 +14,6 @@ public class AuthService
         _tokens = tokens;
     }
 
-    // Creates a normal user. Admins are created separately.
     public void Register(string username, string password)
     {
         string cleanName = username.Trim();
@@ -40,7 +39,6 @@ public class AuthService
         _users.Add(user);
     }
 
-    // Returns a token when the login is correct, or null when it is not.
     public string? Login(string username, string password)
     {
         User? user = _users.FindByUsername(username.Trim());
