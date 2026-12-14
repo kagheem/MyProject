@@ -26,6 +26,7 @@ public class AppDbContext : DbContext
             user.Property(u => u.Username).IsRequired().HasMaxLength(50);
             user.Property(u => u.PasswordHash).IsRequired();
             user.Property(u => u.PasswordSalt).IsRequired();
+            user.Property(u => u.Role).IsRequired().HasMaxLength(20);
 
             // No two users can have the same username.
             user.HasIndex(u => u.Username).IsUnique();

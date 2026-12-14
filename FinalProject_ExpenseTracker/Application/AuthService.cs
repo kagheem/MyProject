@@ -6,17 +6,15 @@ namespace FinalProject_ExpenseTracker.Application;
 public class AuthService
 {
     private readonly UserRepository _users;
+    private readonly TokenService _tokens;
 
-    // The person using the app right now. Null means nobody is logged in.
-    public User? CurrentUser { get; private set; }
-
-    public bool IsLoggedIn => CurrentUser != null;
-
-    public AuthService(UserRepository users)
+    public AuthService(UserRepository users, TokenService tokens)
     {
         _users = users;
+        _tokens = tokens;
     }
 
+    // Creates a normal user. Admins are created separately.
     public void Register(string username, string password)
     {
         string cleanName = username.Trim();
@@ -38,30 +36,25 @@ public class AuthService
 
         var (hash, salt) = PasswordHasher.CreateHash(password);
 
-        User user = new User(_users.GetNextId(), cleanName, hash, salt);
+        User user = new User(_users.GetNextId(), cleanName, hash, salt, "User");
         _users.Add(user);
     }
 
-    public bool Login(string username, string password)
+    // Returns a token when the login is correct, or null when it is not.
+    public string? Login(string username, string password)
     {
         User? user = _users.FindByUsername(username.Trim());
 
         if (user == null)
         {
-            return false;
+            return null;
         }
 
         if (!PasswordHasher.Verify(password, user.PasswordHash, user.PasswordSalt))
         {
-            return false;
+            return null;
         }
 
-        CurrentUser = user;
-        return true;
-    }
-
-    public void Logout()
-    {
-        CurrentUser = null;
+        return _tokens.CreateToken(user);
     }
 }

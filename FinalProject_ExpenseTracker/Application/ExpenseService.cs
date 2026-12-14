@@ -52,7 +52,9 @@ public class ExpenseService
             return null;
         }
 
-        expense.Update(description, amount);
+        // Pass the current category back in, so changing the text or amount
+        // does not accidentally remove the expense's category.
+        expense.Update(description, amount, expense.CategoryId);
         _expenses.Update(expense);
         return expense;
     }
