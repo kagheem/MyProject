@@ -435,3 +435,4 @@ To try a protected endpoint:
 - `Microsoft.AspNetCore.Authentication.JwtBearer`, version 10.0.14, to check the login tokens.
 - `Microsoft.AspNetCore.OpenApi` and `Swashbuckle.AspNetCore.SwaggerUI`, for the OpenAPI document and the Swagger page.
 - `System.Security.Cryptography.Pkcs`, version 10.0.14, installed directly for the same security reason as in Milestone 04.
+- `Microsoft.Bcl.Cryptography`, version 10.0.16, installed directly because the JWT package brings in an older version (10.0.2) with a known high-severity vulnerability.
