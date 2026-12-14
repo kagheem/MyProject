@@ -77,10 +77,20 @@ public class ExpenseService
         return true;
     }
 
-    public List<CategoryTotal> GetCategoryReport(int userId, DateTime? from = null, DateTime? to = null)
+    public CategoryReport GetCategoryReport(int userId, DateTime? from = null, DateTime? to = null)
     {
         CheckDateRange(from, to);
-        return _expenses.GetTotalsByCategory(userId, from, to);
+
+        List<CategoryTotal> lines = _expenses.GetTotalsByCategory(userId, from, to);
+
+        return new CategoryReport
+        {
+            From = from?.Date,
+            To = to?.Date,
+            GrandTotal = lines.Sum(l => l.Total),
+            ExpenseCount = lines.Sum(l => l.Count),
+            Categories = lines
+        };
     }
 
     private void CheckCategoryBelongsToUser(int userId, int? categoryId)

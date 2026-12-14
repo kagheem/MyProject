@@ -29,18 +29,9 @@ public class ReportsController : ControllerBase
     {
         try
         {
-            List<CategoryTotal> lines = _service.GetCategoryReport(CurrentUserId(), from, to);
+            CategoryReport report = _service.GetCategoryReport(CurrentUserId(), from, to);
 
-            CategoryReportDto report = new CategoryReportDto
-            {
-                From = from?.Date,
-                To = to?.Date,
-                GrandTotal = lines.Sum(l => l.Total),
-                ExpenseCount = lines.Sum(l => l.Count),
-                Categories = lines
-            };
-
-            return Ok(report);
+            return Ok(CategoryReportDto.FromReport(report));
         }
         catch (ArgumentException ex)
         {

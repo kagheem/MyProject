@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using FinalProject_ExpenseTracker.Application;
@@ -53,7 +54,8 @@ public class Program
             });
         });
 
-        builder.Services.AddDbContext<AppDbContext>();
+        builder.Services.AddDbContext<AppDbContext>(options =>
+            options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
         builder.Services.AddScoped<UserRepository>();
         builder.Services.AddScoped<ExpenseRepository>();
         builder.Services.AddScoped<CategoryRepository>();

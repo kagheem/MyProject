@@ -9,10 +9,8 @@ public class AppDbContext : DbContext
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<Expense> Expenses => Set<Expense>();
 
-    protected override void OnConfiguring(DbContextOptionsBuilder options)
+    public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
     {
-        options.UseSqlServer(
-            @"Server=(localdb)\MSSQLLocalDB;Database=ExpenseTrackerFinalDb;Trusted_Connection=True;TrustServerCertificate=True");
     }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
